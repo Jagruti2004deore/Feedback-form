@@ -1,0 +1,27 @@
+cat > .gitignore <<EOF
+# Node
+node_modules/
+npm-debug.log
+yarn-error.log
+
+# env
+.env
+.env.local
+.env.*.local
+
+# VSCode
+.vscode/
+
+# mac/windows
+.DS_Store
+Thumbs.db
+
+# build folders
+frontend/build/
+frontend/dist/
+backend/dist/
+
+# logs
+logs/
+*.log
+EOF
