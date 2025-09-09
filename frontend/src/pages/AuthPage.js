@@ -8,6 +8,8 @@ export default function AuthPage() {
   const [isLogin, setIsLogin] = useState(true);
   const [form, setForm] = useState({ name: '', email: '', password: '', remember: false });
   const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState(''); // new state for error messages
+
   const nav = useNavigate();
   const { loginLocal } = useAuth();
 
@@ -35,12 +37,20 @@ export default function AuthPage() {
       // Store token & user
       loginLocal(token, user, form.remember);
 
+      // Clear any previous errors
+      setErrorMsg('');
+
       // Redirect based on role
       if (user.role === 'admin') nav('/admin');
       else nav('/feedback');
     } catch (err) {
       console.error(err);
-      alert(err?.response?.data?.message || 'Authentication error');
+
+      // Extract backend validation messages if any
+      const backendMessage = err?.response?.data?.message;
+      const validationErrors = err?.response?.data?.errors?.map(e => e.msg).join(', ');
+
+      setErrorMsg(validationErrors || backendMessage || 'Authentication error');
     } finally {
       setLoading(false);
     }
@@ -50,6 +60,20 @@ export default function AuthPage() {
     <div className="container d-flex justify-content-center align-items-center" style={{ minHeight: '100vh' }}>
       <div className="card shadow-lg p-4" style={{ maxWidth: '400px', width: '100%' }}>
         <h3 className="text-center mb-4">{isLogin ? 'Login' : 'Sign Up'}</h3>
+
+        {/* Bootstrap Alert for errors */}
+        {errorMsg && (
+          <div className="alert alert-danger alert-dismissible fade show" role="alert">
+            {errorMsg}
+            <button
+              type="button"
+              className="btn-close"
+              aria-label="Close"
+              onClick={() => setErrorMsg('')}
+            ></button>
+          </div>
+        )}
+
         <form onSubmit={handleSubmit}>
           {!isLogin && (
             <div className="mb-3">
@@ -89,20 +113,6 @@ export default function AuthPage() {
               placeholder="Enter your password"
               required
             />
-          </div>
-
-          <div className="form-check mb-3">
-            <input
-              name="remember"
-              type="checkbox"
-              className="form-check-input"
-              id="remember"
-              checked={form.remember}
-              onChange={handleChange}
-            />
-            <label className="form-check-label" htmlFor="remember">
-              Remember me
-            </label>
           </div>
 
           <div className="d-grid gap-2 mb-2">

@@ -15,9 +15,11 @@ export default function FeedbackForm() {
     feedback: ''
   });
 
+  // State for error messages
+  const [errorMsg, setErrorMsg] = useState('');
+
   useEffect(() => {
     if (!user) {
-      // if not logged in, force redirect to login
       nav('/auth');
     }
   }, [user, nav]);
@@ -32,16 +34,36 @@ export default function FeedbackForm() {
         category: form.category,
         rating: Number(form.rating)
       });
-      nav('/thank-you'); // ✅ redirect after success
+      setErrorMsg(''); // clear previous errors
+      nav('/thank-you'); 
     } catch (err) {
       console.error(err);
-      alert(err?.response?.data?.message || 'Could not submit feedback. Try again.');
+
+      // Handle backend validation errors
+      const backendMessage = err?.response?.data?.message;
+      const validationErrors = err?.response?.data?.errors?.map(e => e.msg).join(', ');
+
+      setErrorMsg(validationErrors || backendMessage || 'Could not submit feedback. Try again.');
     }
   };
 
   return (
     <div className="card p-4">
       <h4>Feedback Form</h4>
+
+      {/* Bootstrap Alert for errors */}
+      {errorMsg && (
+        <div className="alert alert-danger alert-dismissible fade show" role="alert">
+          {errorMsg}
+          <button
+            type="button"
+            className="btn-close"
+            aria-label="Close"
+            onClick={() => setErrorMsg('')}
+          ></button>
+        </div>
+      )}
+
       <form onSubmit={submit}>
         <div className="mb-3">
           <label className="form-label">Category</label>
